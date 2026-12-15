@@ -54,7 +54,7 @@ class ContactAdapter(
                         holder.binding.phone.text = contact.phone
                     }
 
-                    holder.binding.avatar.text = contact.name.first().toString()
+//                    holder.binding.avatar.text = contact.name.first().toString()
 
                     holder.binding.avatar.setBackgroundResource(
                         if (contact.isFavorite) R.drawable.bg_avatar_fav
