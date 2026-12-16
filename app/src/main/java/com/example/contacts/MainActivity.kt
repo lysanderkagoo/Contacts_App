@@ -20,6 +20,7 @@ import com.example.contacts.databinding.ActivityMainBinding
 import com.google.android.material.divider.MaterialDividerItemDecoration
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
@@ -27,6 +28,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
+    private lateinit var searchStore: SearchStore
     lateinit var adapter: ContactAdapter
     private var layoutGrid = true
     private val viewModel: ContactsViewModel by viewModels()
@@ -38,6 +40,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        searchStore = SearchStore(applicationContext)
         setSupportActionBar(binding.toolBar)
 
         binding.swipeRefresh.setOnRefreshListener {
@@ -61,6 +64,8 @@ class MainActivity : AppCompatActivity() {
             },
             onStarClick = { contact ->
                 viewModel.toggleFavorite(contact)
+                binding.status.isVisible = true
+                binding.status.text
             },
             onLongClick = { contact ->
                 val updatedList = adapter.currentList.toMutableList()
@@ -174,10 +179,31 @@ class MainActivity : AppCompatActivity() {
             viewModel.uiState.collect { state -> render(state) }
         }
     }
+    lifecycleScope.launch {
+        repeatOnLifecycle(Lifecycle.State.STARTED){
+            viewModel.favoriteCount.collect { count ->
+                binding.favText.text = "Favorites: $count"
+            }
+        }
+    }
+
 
     binding.editText.doAfterTextChanged { text ->
         viewModel.search(text.toString())
+        lifecycleScope.launch { searchStore.save(binding.editText.text.toString()) }
     }
+
+    lifecycleScope.launch {
+        val saved = searchStore.lastSearch.first()
+        binding.editText.setText(saved)
+
+        val appCount = searchStore.incrementAppCount()
+        Toast.makeText(this@MainActivity,"App opened $appCount times",
+            Toast.LENGTH_SHORT)
+            .show()
+    }
+
+
 
     }
 
