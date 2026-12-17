@@ -1,7 +1,6 @@
 package com.example.contacts
 
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +50,7 @@ class ContactsViewModel(application: Application) :
                 _uiState.value = ContactsUiState.Success(filtered())
             } catch (e: HttpException) {
                 _uiState.value = ContactsUiState.Error("Server answered ${e.code()}")
-            } catch (e: IOException) {
+            } catch (_: IOException) {
                 _uiState.value = ContactsUiState.Error("No connection. Check your internet.")
             }
         }
@@ -97,7 +96,6 @@ class ContactsViewModel(application: Application) :
                         allContacts
                     }
                 }
-
                 isSorted = !isSorted
                 _uiState.value = ContactsUiState.Success(result)
             }
