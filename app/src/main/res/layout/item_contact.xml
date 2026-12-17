@@ -48,6 +48,7 @@
         app:layout_constraintEnd_toEndOf="@id/name"
         app:layout_constraintTop_toBottomOf="@id/phone"
         tools:text="abc@gmail.com"/>
+
     <ImageView
         android:id="@+id/star"
         android:layout_width="24dp"

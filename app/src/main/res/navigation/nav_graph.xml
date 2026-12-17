@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/contactsFragment"
+    >
+    <fragment
+        android:id="@+id/contactsFragment"
+        android:name="com.example.contacts.ContactsFragment"
+        android:label="Contacts">
+        <action
+            android:id="@+id/action_contacts_to_detail"
+            app:destination="@id/contactDetailFragment" />
+        <action
+            android:id="@+id/action_contacts_to_about"
+            app:destination="@+id/contactAboutFragment"/>
+    </fragment>
+    <fragment
+        android:id="@+id/contactDetailFragment"
+        android:name="com.example.contacts.ContactDetailFragment"
+        android:label="Contact">
+        <argument
+            android:name="contactId"
+            app:argType="integer" />
+    </fragment>
+    <fragment
+        android:id="@+id/contactAboutFragment"
+        android:name="com.example.contacts.ContactAboutFragment"
+        android:label="About">
+        <argument
+            android:name="contactName"
+            app:argType="string"/>
+    </fragment>
+</navigation>
