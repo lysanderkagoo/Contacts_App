@@ -28,10 +28,10 @@
         android:textSize="16sp"
         android:textColor="@color/white"
         app:switchPadding="100dp"
-        app:trackTint="@color/white"
+        app:trackTint="#B39DDB"
         app:thumbTint="#B39DDB"
         app:thumbIcon="@drawable/baseline_star_24"
-        app:thumbIconTint="#95FF00"/>
+        app:thumbIconTint="#FFEBEB"/>
     <ProgressBar
         android:id="@+id/progress"
         android:layout_width="wrap_content"

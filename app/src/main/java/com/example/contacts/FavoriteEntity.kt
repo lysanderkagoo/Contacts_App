@@ -5,5 +5,6 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "favorites")
 data class FavoriteEntity(
-    @PrimaryKey val contactId: Int
+    @PrimaryKey val contactId: Int,
+    val starredAt: Long
 )

@@ -1,6 +1,7 @@
 package com.example.contacts
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +51,6 @@ class ContactsViewModel(application: Application) :
                 _uiState.value = ContactsUiState.Success(filtered())
             } catch (e: HttpException) {
                 _uiState.value = ContactsUiState.Error("Server answered ${e.code()}")
-
             } catch (e: IOException) {
                 _uiState.value = ContactsUiState.Error("No connection. Check your internet.")
             }
@@ -63,9 +63,9 @@ class ContactsViewModel(application: Application) :
         viewModelScope.launch {
             val starred = !contact.isFavorite
             if (starred) { // NEW: save it
-                favoriteDao.add(FavoriteEntity(contactId = contact.id))
+                favoriteDao.add(FavoriteEntity(contactId = contact.id, starredAt = System.currentTimeMillis()))
             } else {
-                favoriteDao.remove(FavoriteEntity(contactId = contact.id))
+                favoriteDao.remove(FavoriteEntity(contactId = contact.id, starredAt = 0))
             }
             allContacts = allContacts.map {
                 if (it.id == contact.id) it.copy(isFavorite = starred)
