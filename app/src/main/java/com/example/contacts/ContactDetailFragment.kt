@@ -28,7 +28,7 @@ class ContactDetailFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         _binding = FragmentContactDetailBinding.inflate(layoutInflater)
         return binding.root
     }
