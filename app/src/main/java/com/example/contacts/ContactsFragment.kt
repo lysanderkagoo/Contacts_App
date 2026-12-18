@@ -37,6 +37,10 @@ class ContactsFragment : Fragment() { // the layout it shows
         return binding.root
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+    }
+
     // Like onCreate, but runs when the Fragment's view is ready
     @SuppressLint("SetTextI18n")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -65,6 +69,10 @@ class ContactsFragment : Fragment() { // the layout it shows
                 adapter.submitList(updatedList) { updateEmptyView() }
             }
         )
+        binding.switchFav.setOnClickListener {
+            viewModel.toggleFavoritesFilter()
+        }
+
         binding.contactList.layoutManager = LinearLayoutManager(requireContext())
         binding.contactList.adapter = adapter
         binding.retry.setOnClickListener { viewModel.loadContacts() }
@@ -102,7 +110,9 @@ class ContactsFragment : Fragment() { // the layout it shows
         when (state) {
             is ContactsUiState.Loading -> Unit
             is ContactsUiState.Success -> adapter.submitList(state.contacts)
-            is ContactsUiState.Error -> binding.status.text = state.message
+            is ContactsUiState.Error -> {
+                binding.status.isVisible = true
+                binding.status.text = state.message}
         }
     }
 

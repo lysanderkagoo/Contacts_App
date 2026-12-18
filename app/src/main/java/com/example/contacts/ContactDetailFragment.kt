@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -29,6 +30,7 @@ class ContactDetailFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+        Log.d("TAG", "onCreateView")
         _binding = FragmentContactDetailBinding.inflate(layoutInflater)
         return binding.root
     }
@@ -72,6 +74,7 @@ class ContactDetailFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        Log.d("TAG", "onViewCreated")
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentContactDetailBinding.bind(view)
         val contactId = requireArguments().getInt("contactId")
@@ -104,6 +107,7 @@ class ContactDetailFragment : Fragment() {
             viewModel.toggleFavorite(contact) }
     }
     override fun onDestroyView() {
+        Log.d("TAG", "onDestroyView")
         super.onDestroyView()
         _binding = null
     }
