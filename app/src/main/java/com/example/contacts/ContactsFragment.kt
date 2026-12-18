@@ -58,8 +58,6 @@ class ContactsFragment : Fragment() { // the layout it shows
             },
             onStarClick = { contact ->
                 viewModel.toggleFavorite(contact)
-                binding.status.isVisible = true
-                binding.status.text
             },
             onLongClick = { contact ->
                 val updatedList = adapter.currentList.toMutableList()
