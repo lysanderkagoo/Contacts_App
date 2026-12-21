@@ -16,7 +16,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class ContactsViewModel(application: Application) :
     AndroidViewModel(application) {
-    private val favoriteDao = AppDatabase.get(application).favoriteDao() // NEW
+    private val repository = ContactsRepository(ApiClient.api, AppDatabase.get(application).favoriteDao())
     private val _uiState = MutableStateFlow<ContactsUiState>(ContactsUiState.Loading)
     val uiState: StateFlow<ContactsUiState> = _uiState
     private var allContacts: List<Contact> = emptyList()
@@ -36,17 +36,8 @@ class ContactsViewModel(application: Application) :
         viewModelScope.launch {
             _uiState.value = ContactsUiState.Loading
             try {
-                val users = ApiClient.api.getUsers()
-                val starredIds = favoriteDao.getAllIds() // NEW:  the saved stars
-
-                allContacts = users.map {
-                    Contact(
-                        id = it.id,
-                        name = it.name,
-                        phone = it.phone,
-                        isFavorite = it.id in starredIds // NEW
-                    )
-                }
+                allContacts = repository.getContacts()
+                updateFavoriteCount()
                 _uiState.value = ContactsUiState.Success(filtered())
             } catch (e: HttpException) {
                 _uiState.value = ContactsUiState.Error("Server answered ${e.code()}")
@@ -56,16 +47,12 @@ class ContactsViewModel(application: Application) :
         }
     }
     private suspend fun updateFavoriteCount() {
-        _favoriteCount.value = favoriteDao.count()
+        _favoriteCount.value = repository.getFavoriteCount()
     }
     fun toggleFavorite(contact: Contact) {
         viewModelScope.launch {
             val starred = !contact.isFavorite
-            if (starred) { // NEW: save it
-                favoriteDao.add(FavoriteEntity(contactId = contact.id, starredAt = System.currentTimeMillis()))
-            } else {
-                favoriteDao.remove(FavoriteEntity(contactId = contact.id, starredAt = 0))
-            }
+            repository.setFavorite(contact.id, starred)
             allContacts = allContacts.map {
                 if (it.id == contact.id) it.copy(isFavorite = starred)
                 else it
