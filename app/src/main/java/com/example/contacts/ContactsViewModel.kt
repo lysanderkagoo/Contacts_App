@@ -1,22 +1,23 @@
 package com.example.contacts
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
 
-class ContactsViewModel(application: Application) :
-    AndroidViewModel(application) {
-    private val repository = ContactsRepository(ApiClient.api, AppDatabase.get(application).favoriteDao())
+class ContactsViewModel(private val repository: ContactsRepository, private val searchStore: SearchStore) : ViewModel() {
     private val _uiState = MutableStateFlow<ContactsUiState>(ContactsUiState.Loading)
     val uiState: StateFlow<ContactsUiState> = _uiState
     private var allContacts: List<Contact> = emptyList()
@@ -100,4 +101,23 @@ class ContactsViewModel(application: Application) :
     }
     private fun filtered(): List<Contact> =
         allContacts.filter { it.name.contains(query, ignoreCase = true) }
+
+    fun saveSearch(text: String) {
+        viewModelScope.launch {
+            searchStore.save(text)
+        }
+    }
+    suspend fun savedSearch(): String {
+        return searchStore.lastSearch.first()
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY] as ContactsApp
+                ContactsViewModel(app.container.contactsRepository,app.container.searchStore)
+            }
+        }
+    }
+
 }

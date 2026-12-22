@@ -1,11 +1,18 @@
 package com.example.contacts
 
-class ContactsRepository(
+
+
+interface ContactsRepository{
+    suspend fun getContacts(): List<Contact>
+    suspend fun setFavorite(contactId: Int,starred: Boolean)
+    suspend fun getFavoriteCount(): Int
+}
+class NetworkContactsRepository(
     private val api: UsersApi,
     private val favoriteDao: FavoriteDao
-) {
+): ContactsRepository {
     // Every contact, each with its saved star
-    suspend fun getContacts(): List<Contact> {
+    override suspend fun getContacts(): List<Contact> {
         val users = api.getUsers()
         val starredIds = favoriteDao.getAllIds()
         return users.map {
@@ -18,7 +25,7 @@ class ContactsRepository(
         }
     }
     // Save a star, or remove it
-    suspend fun setFavorite(contactId: Int, starred: Boolean) {
+    override suspend fun setFavorite(contactId: Int, starred: Boolean) {
         if (starred) {
             favoriteDao.add(FavoriteEntity(
                 contactId = contactId,
@@ -31,7 +38,7 @@ class ContactsRepository(
             ))
         }
     }
-    suspend fun getFavoriteCount(): Int{
+    override suspend fun getFavoriteCount(): Int{
         return  favoriteDao.count()
     }
 }

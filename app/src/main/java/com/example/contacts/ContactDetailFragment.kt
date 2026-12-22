@@ -19,11 +19,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.contacts.databinding.FragmentContactDetailBinding
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
+import androidx.fragment.app.activityViewModels
 
 class ContactDetailFragment : Fragment() {
     private var _binding: FragmentContactDetailBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: ContactsViewModel by viewModels() // NEW: the list's ViewModel
+    private val viewModel: ContactsViewModel by activityViewModels {
+        ContactsViewModel.Factory }
 
     override fun onCreateView(
         inflater: LayoutInflater,

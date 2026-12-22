@@ -15,7 +15,7 @@
         android:layout_marginTop="5dp"
         app:menu="@menu/option_menu"
         app:title="Contacts"
-        app:titleTextColor="@color/white"/>
+        app:titleTextColor="@color/black"/>
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/switchFav"
@@ -27,7 +27,7 @@
         android:padding="15dp"
         android:text="Favorites"
         android:textSize="16sp"
-        android:textColor="@color/white"
+        android:textColor="@color/black"
         app:switchPadding="100dp"
         app:trackTint="#B39DDB"
         app:thumbTint="#B39DDB"
@@ -114,11 +114,11 @@
         android:focusable="true"/>
 
     <TextView
+        android:id="@+id/noContactText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:id="@+id/noContactText"
         android:text="No Contacts"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/black"
         android:textSize="25sp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"

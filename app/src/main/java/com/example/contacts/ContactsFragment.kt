@@ -24,9 +24,9 @@ class ContactsFragment : Fragment() { // the layout it shows
     // The view can be destroyed while the Fragment lives on, so the binding can be null
     private var _binding: FragmentContactsBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: ContactsViewModel by activityViewModels() //  changed
+    private val viewModel: ContactsViewModel by activityViewModels { ContactsViewModel.Factory }
     private lateinit var adapter: ContactAdapter
-    private lateinit var searchStore: SearchStore
+//    private lateinit var searchStore: SearchStore
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,7 +45,8 @@ class ContactsFragment : Fragment() { // the layout it shows
     @SuppressLint("SetTextI18n")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        searchStore = SearchStore(requireContext().applicationContext) //  changed
+
+//        searchStore = (requireActivity().application as ContactsApp).container.searchStore
 
         Log.d("Life", "onViewCreated")
 
@@ -75,21 +76,21 @@ class ContactsFragment : Fragment() { // the layout it shows
 
         binding.contactList.layoutManager = LinearLayoutManager(requireContext())
         binding.contactList.adapter = adapter
+
         binding.retry.setOnClickListener { viewModel.loadContacts() }
+
         binding.editText.doAfterTextChanged { text ->
             viewModel.search(text.toString())
-            viewLifecycleOwner.lifecycleScope.launch {
-                searchStore.save(text.toString())
-            }
+            viewModel.saveSearch(text.toString())
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            binding.editText.setText(searchStore.lastSearch.first())
+            val search = viewModel.savedSearch()
+            binding.editText.setText(search)
+        }
 
-            launch {
-                viewModel.favoriteCount.collect { count ->
-                    Log.d("Thread", "Favorites")
-                    binding.favText.text = "Favorites: $count"
-                }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.favoriteCount.collect { count ->
+                binding.favText.text = "Favorites: $count"
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
@@ -109,7 +110,12 @@ class ContactsFragment : Fragment() { // the layout it shows
         binding.retry.isVisible = state is ContactsUiState.Error
         when (state) {
             is ContactsUiState.Loading -> Unit
-            is ContactsUiState.Success -> adapter.submitList(state.contacts)
+            is ContactsUiState.Success -> {
+                if(state.contacts.isEmpty()){
+                    binding.noContactText.isVisible = true
+//                    binding.contactList.isVisible = false
+                }
+                adapter.submitList(state.contacts)}
             is ContactsUiState.Error -> {
                 binding.status.isVisible = true
                 binding.status.text = state.message}
