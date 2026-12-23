@@ -17,7 +17,10 @@ import retrofit2.HttpException
 import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
 
-class ContactsViewModel(private val repository: ContactsRepository, private val searchStore: SearchStore) : ViewModel() {
+class ContactsViewModel(
+    private val repository: ContactsRepository,
+    private val searchStore: SearchStore
+) : ViewModel() {
     private val _uiState = MutableStateFlow<ContactsUiState>(ContactsUiState.Loading)
     val uiState: StateFlow<ContactsUiState> = _uiState
     private var allContacts: List<Contact> = emptyList()
@@ -27,12 +30,14 @@ class ContactsViewModel(private val repository: ContactsRepository, private val 
     private var isSorted = false
     private val _favoriteCount = MutableStateFlow(0)
     val favoriteCount: StateFlow<Int> = _favoriteCount
+
     init {
         loadContacts()
         viewModelScope.launch {
             updateFavoriteCount()
         }
     }
+
     fun loadContacts() {
         viewModelScope.launch {
             _uiState.value = ContactsUiState.Loading
@@ -47,9 +52,11 @@ class ContactsViewModel(private val repository: ContactsRepository, private val 
             }
         }
     }
+
     private suspend fun updateFavoriteCount() {
         _favoriteCount.value = repository.getFavoriteCount()
     }
+
     fun toggleFavorite(contact: Contact) {
         viewModelScope.launch {
             val starred = !contact.isFavorite
@@ -62,6 +69,7 @@ class ContactsViewModel(private val repository: ContactsRepository, private val 
             _uiState.value = ContactsUiState.Success(filtered())
         }
     }
+
     fun search(newQuery: String) {
         query = newQuery
         searchJob?.cancel()
@@ -72,6 +80,7 @@ class ContactsViewModel(private val repository: ContactsRepository, private val 
             }
         }
     }
+
     fun sortByName() {
         val currentState = _uiState.value
 
@@ -89,6 +98,7 @@ class ContactsViewModel(private val repository: ContactsRepository, private val 
             }
         }
     }
+
     fun toggleFavoritesFilter() {
         showFavoritesOnly = !showFavoritesOnly
 
@@ -99,6 +109,7 @@ class ContactsViewModel(private val repository: ContactsRepository, private val 
 
         _uiState.value = ContactsUiState.Success(filteredContacts)
     }
+
     private fun filtered(): List<Contact> =
         allContacts.filter { it.name.contains(query, ignoreCase = true) }
 
@@ -107,6 +118,7 @@ class ContactsViewModel(private val repository: ContactsRepository, private val 
             searchStore.save(text)
         }
     }
+
     suspend fun savedSearch(): String {
         return searchStore.lastSearch.first()
     }
@@ -115,7 +127,7 @@ class ContactsViewModel(private val repository: ContactsRepository, private val 
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as ContactsApp
-                ContactsViewModel(app.container.contactsRepository,app.container.searchStore)
+                ContactsViewModel(app.container.contactsRepository, app.container.searchStore)
             }
         }
     }
